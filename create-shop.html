@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guinayangan AgriMarket - Create Shop</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .shop-form-box {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            max-width: 600px;
+            width: 100%;
+            margin: auto;
+        }
+
+        .shop-form-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .shop-form-header h2 {
+            color: #228b22;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .shop-form-header p {
+            color: #64748b;
+        }
+
+        .color-picker-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .color-picker-group input[type="color"] {
+            -webkit-appearance: none;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .color-picker-group input[type="color"]::-webkit-color-swatch-wrapper {
+            padding: 0;
+        }
+
+        .color-picker-group input[type="color"]::-webkit-color-swatch {
+            border: none;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .preview-btn {
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+
+        .preview-btn:hover {
+            background: #e2e8f0;
+            color: #334155;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body class="login-page"> <!-- Reusing login-page class for centering -->
+    <div class="bg-animation" id="shop-bg"></div>
+    <div class="overlay" id="shop-overlay"></div>
+
+    <div class="container" style="max-width: 700px;">
+        <div class="shop-form-box">
+            <div class="shop-form-header">
+                <h2>Customize Your Shop</h2>
+                <p>Fill out the details below to start selling your produce.</p>
+            </div>
+
+            <form class="auth-form" onsubmit="createShop(event)">
+                <div class="input-group">
+                    <label for="shop-name">Shop Name</label>
+                    <input type="text" id="shop-name" placeholder="e.g. Juan's Fresh Veggies" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="shop-location">Location / Farm Address</label>
+                    <input type="text" id="shop-location" placeholder="e.g. Brgy. San Pedro, Guinayangan" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="shop-desc">Shop Description</label>
+                    <textarea id="shop-desc" rows="3" placeholder="Tell buyers about your farm and what you grow..."
+                        style="width: 100%; padding: 0.9rem 1.2rem; border: 1.5px solid #e2e8f0; border-radius: 10px; font-family: 'Poppins', sans-serif; resize: vertical;"></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>Shop Header Photo</label>
+                    <div style="border: 2px dashed #cbd5e1; border-radius: 10px; padding: 2rem; text-align: center; cursor: pointer; background: #f8fafc; transition: all 0.3s;"
+                        onclick="document.getElementById('header-upload').click()"
+                        onmouseover="this.style.background='#f1f5f9'" onmouseout="this.style.background='#f8fafc'">
+                        <span style="font-size: 2rem; color: #94a3b8;">📸</span>
+                        <p style="margin-top: 0.5rem; color: #64748b; font-size: 0.9rem;">Click to upload a cover photo
+                        </p>
+                        <p id="file-name"
+                            style="margin-top: 0.5rem; color: #228b22; font-size: 0.85rem; font-weight: 600; display: none;">
+                        </p>
+                    </div>
+                    <input type="file" id="header-upload" accept="image/*" style="display: none;"
+                        onchange="document.getElementById('file-name').style.display='block'; document.getElementById('file-name').textContent = 'Selected: ' + this.files[0].name;">
+                </div>
+
+                <div class="input-group">
+                    <label>Brand Color Theme</label>
+                    <div class="color-picker-group">
+                        <input type="color" id="shop-color" value="#228b22" oninput="updateLivePreview(this.value)">
+                        <span style="font-size: 0.85rem; color: #64748b;">Pick a color that represents your shop!</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="button" class="submit-btn preview-btn" onclick="window.close()">Cancel</button>
+                    <button type="submit" class="submit-btn" id="create-btn">Create My Shop</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let isEditMode = false;
+
+        async function checkExistingShop() {
+            try {
+                const res = await fetch('/api/my-shop');
+                if (res.ok) {
+                    const shop = await res.json();
+                    isEditMode = true;
+                    document.querySelector('.shop-form-header h2').textContent = 'Edit Your Shop';
+                    document.getElementById('create-btn').textContent = 'Update My Shop';
+                    
+                    document.getElementById('shop-name').value = shop.name;
+                    document.getElementById('shop-location').value = shop.location;
+                    document.getElementById('shop-desc').value = shop.description;
+                    document.getElementById('shop-color').value = shop.color;
+                    updateLivePreview(shop.color);
+                    
+                    if (shop.header_photo) {
+                        document.getElementById('file-name').style.display = 'block';
+                        document.getElementById('file-name').textContent = 'Current: ' + shop.header_photo;
+                    }
+                }
+            } catch (err) {
+                console.error('Error checking shop:', err);
+            }
+        }
+        checkExistingShop();
+
+        function updateLivePreview(color) {
+            // Give them live feedback by subtly changing the overlay gradient
+            const overlay = document.getElementById('shop-overlay');
+            overlay.style.background = `linear-gradient(135deg, ${color}40 0%, rgba(0, 0, 0, 0.6) 100%)`;
+
+            // Also update the button color to match their brand
+            document.getElementById('create-btn').style.background = color;
+        }
+
+        async function createShop(event) {
+            event.preventDefault();
+            const submitBtn = document.getElementById('create-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = isEditMode ? 'Updating...' : 'Creating...';
+
+            const formData = new FormData();
+            formData.append('name', document.getElementById('shop-name').value);
+            formData.append('location', document.getElementById('shop-location').value);
+            formData.append('description', document.getElementById('shop-desc').value);
+            formData.append('color', document.getElementById('shop-color').value);
+            
+            const fileInput = document.getElementById('header-upload');
+            if (fileInput.files[0]) {
+                formData.append('header_photo', fileInput.files[0]);
+            }
+
+            try {
+                const res = await fetch('/api/shops', {
+                    method: isEditMode ? 'PUT' : 'POST',
+                    body: formData
+                });
+                
+                const data = await res.json();
+                if (res.ok) {
+                    alert(isEditMode ? 'Success! Your shop has been updated.' : 'Success! Your shop has been created.');
+                    window.location.href = 'my-shop.html';
+                } else {
+                    alert('Error: ' + data.message);
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = isEditMode ? 'Update My Shop' : 'Create My Shop';
+                }
+            } catch (err) {
+                console.error(err);
+                alert('An error occurred. Please make sure you are logged in.');
+                submitBtn.disabled = false;
+                submitBtn.textContent = isEditMode ? 'Update My Shop' : 'Create My Shop';
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Shop - Guinayangan AgriMarket</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .shop-header {
+            width: 100%;
+            height: 350px;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            padding: 3rem;
+            border-bottom: 5px solid #228b22;
+        }
+        .shop-header::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 60%);
+        }
+        .shop-info-overlay {
+            position: relative;
+            z-index: 2;
+            color: white;
+        }
+        .shop-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+        .shop-loc {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .shop-details-card {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            margin-top: -50px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 5;
+        }
+        .status-badge {
+            background: #e1f5fe;
+            color: #0288d1;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+        .description-text {
+            font-size: 1.1rem;
+            color: #475569;
+            line-height: 1.8;
+            margin-bottom: 2rem;
+        }
+        .shop-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 2rem;
+        }
+        .stat-item h4 {
+            font-size: 1.5rem;
+            color: #228b22;
+            margin-bottom: 0.2rem;
+        }
+        .stat-item p {
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 100;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .products-grid-custom {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        .product-img {
+            width: 100%;
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+        }
+        .product-info {
+            padding: 1.5rem;
+        }
+        .product-price {
+            color: #228b22;
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+    </style>
+</head>
+<body class="main-page">
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h2>Guinayangan <span>AgriMarket</span></h2>
+        </div>
+        <div class="nav-links">
+            <a href="marketplace.html" style="color: white; text-decoration: none; font-weight: 600;">Back to Market</a>
+        </div>
+    </nav>
+
+    <div id="shop-container">
+        <!-- Content loaded by JS -->
+    </div>
+
+    <div class="container">
+        <div id="products-list" class="products-grid-custom">
+            <!-- Products will be loaded here -->
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div id="product-modal" class="modal">
+        <div class="modal-content">
+            <h2 style="color: #228b22; margin-bottom: 1.5rem;">Add New Product</h2>
+            <form id="product-form" onsubmit="addProduct(event)">
+                <div class="input-group">
+                    <label for="p-name">Product Name</label>
+                    <input type="text" id="p-name" placeholder="e.g. Fresh Tomatoes" required>
+                </div>
+                <div class="input-group" style="display: flex; gap: 1rem;">
+                    <div style="flex: 1;">
+                        <label for="p-price">Price (₱)</label>
+                        <input type="number" id="p-price" step="0.01" placeholder="0.00" required>
+                    </div>
+                    <div style="flex: 1;">
+                        <label for="p-stock">Stock</label>
+                        <input type="number" id="p-stock" placeholder="0" required>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="p-photo">Product Photo</label>
+                    <input type="file" id="p-photo" accept="image/*" required>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button type="button" class="submit-btn" style="background: #cbd5e1; color: #475569;" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="submit-btn" id="add-prod-btn">List Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openModal() { document.getElementById('product-modal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('product-modal').style.display = 'none'; }
+
+        async function loadShop() {
+            try {
+                const res = await fetch('/api/my-shop');
+                if (!res.ok) {
+                    if (res.status === 404) {
+                        document.getElementById('shop-container').innerHTML = `
+                            <div style="padding: 5rem; text-align: center; color: white;">
+                                <h2>You don't have a shop yet!</h2>
+                                <button onclick="window.location.href='create-shop.html'" class="submit-btn" style="width: auto; margin-top: 2rem; padding: 1rem 3rem;">Create My Shop</button>
+                            </div>
+                        `;
+                        return;
+                    }
+                    throw new Error('Failed to load shop');
+                }
+
+                const shop = await res.json();
+                const photoUrl = shop.header_photo ? `/uploads/${shop.header_photo}` : 'login.jpg';
+                
+                document.getElementById('shop-container').innerHTML = `
+                    <div class="shop-header" style="background-image: url('${photoUrl}'); border-color: ${shop.color}">
+                        <div class="shop-info-overlay">
+                            <div class="shop-loc">📍 ${shop.location}</div>
+                            <h1 class="shop-title">${shop.name}</h1>
+                        </div>
+                    </div>
+                    <div class="container">
+                        <div class="shop-details-card">
+                            <span class="status-badge">✓ Active Store</span>
+                            <h3>About Our Farm</h3>
+                            <p class="description-text">${shop.description || 'Welcome to our shop! We provide fresh, local produce straight from Guinayangan farms.'}</p>
+                            
+                            <div class="shop-stats">
+                                <div class="stat-item">
+                                    <h4 id="prod-count">0</h4>
+                                    <p>Products Listed</p>
+                                </div>
+                                <div class="stat-item">
+                                    <h4>0</h4>
+                                    <p>Happy Customers</p>
+                                </div>
+                                <div class="stat-item">
+                                    <h4>NEW</h4>
+                                    <p>Shop Status</p>
+                                </div>
+                            </div>
+
+                            <div style="margin-top: 3rem; text-align: center; display: flex; gap: 1rem; justify-content: center;">
+                                <button class="submit-btn" style="background: #64748b; width: auto; padding: 1rem 3rem;" onclick="window.location.href='create-shop.html'">Edit Shop Info</button>
+                                <button class="submit-btn" style="background: ${shop.color}; width: auto; padding: 1rem 4rem;" onclick="openModal()">+ Add New Product</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                loadProducts();
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function loadProducts() {
+            try {
+                const res = await fetch('/api/my-products');
+                const products = await res.json();
+                document.getElementById('prod-count').textContent = products.length;
+                
+                const list = document.getElementById('products-list');
+                if (products.length === 0) {
+                    list.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 3rem; color: #64748b;">No products listed yet. Click "+ Add New Product" to start!</div>';
+                    return;
+                }
+
+                list.innerHTML = products.map(p => `
+                    <div class="product-card">
+                        <div class="product-img" style="background-image: url('/uploads/${p.photo}')"></div>
+                        <div class="product-info">
+                            <h4 style="margin-bottom: 0.5rem;">${p.name}</h4>
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span class="product-price">₱${parseFloat(p.price).toFixed(2)}</span>
+                                <span style="font-size: 0.85rem; color: #64748b;">Stock: ${p.stock}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function addProduct(e) {
+            e.preventDefault();
+            const btn = document.getElementById('add-prod-btn');
+            btn.disabled = true;
+            btn.textContent = 'Listing...';
+
+            const formData = new FormData();
+            formData.append('name', document.getElementById('p-name').value);
+            formData.append('price', document.getElementById('p-price').value);
+            formData.append('stock', document.getElementById('p-stock').value);
+            formData.append('photo', document.getElementById('p-photo').files[0]);
+
+            try {
+                const res = await fetch('/api/products', {
+                    method: 'POST',
+                    body: formData
+                });
+                if (res.ok) {
+                    alert('Product added successfully!');
+                    closeModal();
+                    loadProducts();
+                    document.getElementById('product-form').reset();
+                } else {
+                    const data = await res.json();
+                    alert('Error: ' + data.message);
+                }
+            } catch (err) {
+                alert('Error adding product');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'List Product';
+            }
+        }
+
+        loadShop();
+    </script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guinayangan AgriMarket - Marketplace</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="marketplace-page">
+    <div class="bg-animation"></div>
+    <div class="overlay"></div>
+
+    <header class="navbar">
+        <div class="nav-brand">
+            <h2>Guinayangan <span>AgriMarket</span></h2>
+        </div>
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="Search for fresh products...">
+        </div>
+        <div class="nav-actions" id="nav-actions">
+            <!-- Buttons will be swapped here by script -->
+            <button class="create-shop-btn" style="background: rgba(255,255,255,0.2); border: 1px solid white;" onclick="window.location.href='index.html'">Logout</button>
+        </div>
+    </header>
+
+    <script>
+        async function checkShop() {
+            const navActions = document.getElementById('nav-actions');
+            try {
+                const res = await fetch('/api/my-shop');
+                if (res.ok) {
+                    // User has a shop, show My Shop button
+                    navActions.innerHTML = `
+                        <button class="create-shop-btn" style="background: #2e7d32;" onclick="window.location.href='my-shop.html'">My Shop</button>
+                        <button class="create-shop-btn" style="margin-left: 10px; background: rgba(255,255,255,0.2); border: 1px solid white;" onclick="window.location.href='index.html'">Logout</button>
+                    `;
+                } else {
+                    // No shop found (404), show Create Shop button
+                    navActions.innerHTML = `
+                        <button class="create-shop-btn" onclick="window.location.href='create-shop.html'">Create Shop</button>
+                        <button class="create-shop-btn" style="margin-left: 10px; background: rgba(255,255,255,0.2); border: 1px solid white;" onclick="window.location.href='index.html'">Logout</button>
+                    `;
+                }
+            } catch (err) {
+                console.error('Error checking shop status:', err);
+            }
+        }
+        checkShop();
+    </script>
+
+    <div class="main-layout" style="max-width: 1200px; padding-top: 4rem;">
+        <!-- Products Section -->
+        <div class="products-section" style="flex: 1;">
+            <div class="products-header">
+                <h3>Fresh Local Product</h3>
+                <p>Support our local farmers directly.</p>
+            </div>
+            <div class="products-grid" id="products-grid">
+                <!-- Products will be injected here by script.js -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
